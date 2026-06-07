@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Human Interaction as a Deterministic Protocol Stack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1816;--ink2:#4a4845;--ink3:#8a8680;
+  --paper:#fdfcf9;--paper2:#f5f3ee;--paper3:#ebe8e0;
+  --accent:#c84b2e;--green:#2e6e2e;
+  --rule:#d4cfc4;
+  --mono:'IBM Plex Mono',monospace;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Karla','Helvetica Neue',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#f0ede8;--ink2:#b8b4ad;--ink3:#7a7875;
+    --paper:#18181a;--paper2:#22211f;--paper3:#2c2b28;
+    --accent:#e0694a;--green:#5aaa5a;--rule:#38362f;
+  }
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+
+.page{max-width:760px;margin:0 auto;padding:3rem 2rem 6rem}
+@media(max-width:600px){.page{padding:2rem 1.25rem 4rem}}
+
+.nav{position:sticky;top:0;z-index:100;background:var(--paper);border-bottom:1px solid var(--rule);padding:.6rem 0}
+.nav-inner{max-width:760px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-title{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;letter-spacing:.06em;flex-shrink:0}
+.nav-links{display:flex;gap:.2rem;flex-shrink:0}
+.nav-link{font-family:var(--mono);font-size:10px;color:var(--ink3);padding:3px 7px;border-radius:3px;white-space:nowrap;transition:background .15s,color .15s;cursor:pointer;border:none;background:none}
+.nav-link:hover{background:var(--paper2);color:var(--ink)}
+.nav-link.active{background:var(--accent);color:#fff}
+
+.header{padding:3rem 0 2.5rem;border-bottom:1px solid var(--rule);margin-bottom:3rem}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+h1{font-family:var(--serif);font-size:clamp(2rem,5vw,3rem);font-weight:400;line-height:1.15;color:var(--ink);margin-bottom:.5rem}
+h1 span{font-style:italic}
+.subtitle{font-family:var(--serif);font-size:1.15rem;font-style:italic;color:var(--ink2);margin-bottom:1.5rem}
+.meta{display:flex;gap:1.5rem;flex-wrap:wrap}
+.meta-item{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.meta-item b{color:var(--ink2);font-weight:400}
+
+/* PREFACE */
+.preface{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:2rem;margin-bottom:2.5rem;position:relative}
+.preface::before{content:'PREFACE';font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--accent);display:block;margin-bottom:1rem}
+.preface p{font-family:var(--serif);font-size:15.5px;color:var(--ink2);line-height:1.8;margin-bottom:.9rem;font-style:italic}
+.preface p:last-child{margin-bottom:0}
+.preface .preface-sig{font-family:var(--mono);font-size:11px;color:var(--ink3);margin-top:1.25rem;font-style:normal}
+
+.abstract{background:var(--paper2);border-left:3px solid var(--accent);padding:1.25rem 1.5rem;margin-bottom:3rem;border-radius:0 6px 6px 0}
+.abstract-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:.6rem}
+.abstract p{font-size:14.5px;color:var(--ink2);line-height:1.7;margin-bottom:.75rem}
+.abstract p:last-child{margin-bottom:0}
+.keywords{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.keywords span{color:var(--accent)}
+
+.section{margin-bottom:3.5rem;scroll-margin-top:60px}
+.section-num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;margin-bottom:.35rem}
+h2{font-family:var(--serif);font-size:1.65rem;font-weight:600;color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:.5rem;margin-bottom:1.5rem}
+h3{font-family:var(--serif);font-size:1.1rem;font-style:italic;color:var(--ink);margin:1.75rem 0 .75rem}
+p{color:var(--ink2);margin-bottom:1.1rem;font-size:16px}
+strong{color:var(--ink);font-weight:500}
+em{font-style:italic}
+ul,ol{margin-bottom:1rem;padding-left:1.5rem}
+li{color:var(--ink2);font-size:15.5px;margin-bottom:.4rem}
+
+.pull{font-family:var(--serif);font-size:1.2rem;font-style:italic;color:var(--ink);border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:1.25rem 0;margin:2rem 0;line-height:1.55}
+
+.diagram{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:1.75rem 0}
+.diagram-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:.5rem}
+.diagram-title{font-family:var(--mono);font-size:13px;color:var(--ink);letter-spacing:.04em;margin-bottom:1.25rem;text-align:center}
+
+.stack{width:100%;border-collapse:collapse}
+.stack tr{transition:background .12s}
+.stack tr:hover{background:var(--paper3)}
+.stack td{padding:9px 12px;font-size:13px;border-bottom:1px solid var(--rule)}
+.stack td:first-child{font-family:var(--mono);font-size:11px;color:var(--accent);width:70px}
+.stack td:nth-child(2){font-weight:500;color:var(--ink);width:110px}
+.stack td:nth-child(3){color:var(--ink2)}
+.stack td:last-child{text-align:right;width:90px}
+.zone-daily{background:var(--accent);color:#fff;font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.zone-rare{background:var(--paper3);color:var(--ink3);font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:2px 7px;border-radius:3px;white-space:nowrap}
+.zone-occ{background:var(--paper3);color:var(--ink2);font-family:var(--mono);font-size:9px;letter-spacing:.08em;padding:2px 7px;border-radius:3px;white-space:nowrap}
+
+.response{margin:.75rem 0;padding:.9rem 1.1rem;border-radius:5px}
+.response-fail{background:rgba(200,75,46,.08);border-left:3px solid var(--accent)}
+.response-pass{background:rgba(46,110,46,.08);border-left:3px solid var(--green)}
+.response-label{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);margin-bottom:.4rem}
+.response-text{font-size:14px;color:var(--ink);font-style:italic;margin-bottom:.4rem}
+.response-status{font-family:var(--mono);font-size:11px}
+.status-fail{color:var(--accent)}
+.status-pass{color:var(--green)}
+
+.hs-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:.75rem 0}
+@media(max-width:480px){.hs-grid{grid-template-columns:1fr}}
+.hs-card{background:var(--paper3);border-radius:5px;padding:1rem}
+.hs-card-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:.75rem}
+.hs-card ul{list-style:none;padding:0}
+.hs-card li{font-size:12.5px;color:var(--ink2);margin-bottom:.3rem;padding-left:.9rem;position:relative}
+.hs-card li::before{content:'—';position:absolute;left:0;color:var(--ink3)}
+
+/* FLOWCHART */
+.flow{display:flex;flex-direction:column;align-items:center;gap:0;font-family:var(--mono);font-size:12px}
+.flow-node{background:var(--paper3);border:1px solid var(--rule);border-radius:5px;padding:.65rem 1.25rem;text-align:center;color:var(--ink);min-width:220px;max-width:280px;line-height:1.4}
+.flow-node.start{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:500}
+.flow-node.decision{background:var(--paper2);border:1.5px solid var(--accent);color:var(--ink);transform:none;border-radius:5px;font-weight:500}
+.flow-node.correct{background:rgba(46,110,46,.1);border-color:var(--green);color:var(--ink)}
+.flow-node.wrong{background:rgba(200,75,46,.08);border-color:var(--accent);color:var(--ink)}
+.flow-node.neutral{background:var(--paper3)}
+.flow-arrow{width:1px;height:28px;background:var(--rule);margin:0 auto;position:relative}
+.flow-arrow::after{content:'▾';position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--ink3)}
+.flow-branch{display:grid;grid-template-columns:1fr auto 1fr;gap:.5rem;align-items:start;width:100%;margin:0}
+.flow-branch-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;color:var(--ink3);gap:.2rem;padding-top:.3rem}
+.flow-branch-arrow .arrow-line{width:1px;height:24px;background:var(--rule)}
+.flow-yes{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--green);text-align:center}
+.flow-no{font-family:var(--mono);font-size:9px;letter-spacing:.08em;color:var(--accent);text-align:center}
+.flow-side{display:flex;flex-direction:column;align-items:center;gap:0}
+
+.bw-grid{display:grid;grid-template-columns:1fr auto 1fr;gap:1rem;align-items:start}
+@media(max-width:480px){.bw-grid{grid-template-columns:1fr;gap:.5rem}}
+.bw-person{background:var(--paper3);border-radius:5px;padding:1rem}
+.bw-person-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink3);margin-bottom:.75rem}
+.bw-bar{margin:.5rem 0}
+.bw-bar-label{font-size:11px;color:var(--ink2);margin-bottom:.25rem}
+.bw-track{height:7px;border-radius:2px;background:var(--paper2);overflow:hidden}
+.bw-fill{height:100%;border-radius:2px;transition:width .7s cubic-bezier(.4,0,.2,1)}
+.bw-fill-h{background:var(--accent)}
+.bw-fill-m{background:var(--ink3)}
+.bw-arrow-col{display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:1.75rem;font-family:var(--mono);font-size:10px;color:var(--ink3);gap:.35rem}
+.bw-arrow-line{width:1px;height:32px;background:var(--accent)}
+.bw-error{border-left:2px solid var(--accent);padding:.5rem .75rem;margin-top:.75rem;font-size:12px;color:var(--ink2);background:var(--paper2);border-radius:0 4px 4px 0}
+.bw-error-title{font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:.25rem}
+
+.severity-row{display:flex;gap:.75rem;margin:.6rem 0;align-items:flex-start}
+.sev-badge{font-family:var(--mono);font-size:10px;letter-spacing:.06em;padding:3px 8px;border-radius:3px;white-space:nowrap;flex-shrink:0;margin-top:.15rem}
+.sev-1{background:var(--paper3);color:var(--ink3)}
+.sev-2{background:rgba(200,120,0,.12);color:#a06000}
+.sev-3{background:rgba(180,50,50,.12);color:#903030}
+.sev-4{background:rgba(160,30,30,.2);color:#7a1818;font-weight:500}
+@media(prefers-color-scheme:dark){
+  .sev-2{background:rgba(220,140,40,.15);color:#d09040}
+  .sev-3{background:rgba(220,80,80,.15);color:#d06060}
+  .sev-4{background:rgba(220,60,60,.2);color:#e08080}
+}
+.sev-items{display:flex;flex-wrap:wrap;gap:.35rem}
+.sev-tag{font-family:var(--mono);font-size:11px;background:var(--paper2);border:1px solid var(--rule);border-radius:3px;padding:2px 8px;color:var(--ink2)}
+
+.case{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:1.75rem 0}
+.case-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem}
+.case-speaker{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);margin-bottom:.35rem}
+.case-line{font-size:14.5px;font-style:italic;color:var(--ink);background:var(--paper3);padding:.7rem 1rem;border-radius:4px;margin-bottom:.75rem}
+.case-note{font-size:13px;color:var(--ink3);font-family:var(--mono)}
+.case-divider{border:none;border-top:1px dashed var(--rule);margin:1.25rem 0}
+
+/* WORKPLACE SECTION */
+.workplace-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.5rem 0}
+@media(max-width:520px){.workplace-grid{grid-template-columns:1fr}}
+.workplace-card{background:var(--paper2);border:1px solid var(--rule);border-radius:7px;padding:1.1rem}
+.workplace-card-title{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin-bottom:.65rem}
+.workplace-card p{font-size:13.5px;color:var(--ink2);margin-bottom:0;line-height:1.65}
+.cost-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:1.25rem 0}
+.cost-table th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);padding:7px 10px;border-bottom:2px solid var(--rule);text-align:left}
+.cost-table td{padding:8px 10px;border-bottom:1px solid var(--rule);color:var(--ink2);vertical-align:top}
+.cost-table td:first-child{color:var(--ink);font-weight:500;font-size:13px;width:35%}
+.cost-table tr:last-child td{border-bottom:none}
+
+.test{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;overflow:hidden;margin:2rem 0}
+.test-header{background:var(--paper3);border-bottom:1px solid var(--rule);padding:.85rem 1.25rem;display:flex;align-items:center;gap:.75rem}
+.test-num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.08em}
+.test-title{font-family:var(--serif);font-size:1.05rem;font-weight:600;color:var(--ink)}
+.test-body{padding:1.25rem}
+.test-scenario{font-size:14.5px;color:var(--ink2);font-style:italic;border-left:2px solid var(--rule);padding:.5rem .75rem;margin-bottom:1.1rem;line-height:1.6}
+.test-options{display:flex;flex-direction:column;gap:.5rem;margin-bottom:1.1rem}
+.test-opt{display:flex;gap:.75rem;padding:.75rem 1rem;background:var(--paper3);border-radius:5px;cursor:pointer;border:1.5px solid transparent;transition:border-color .15s,background .15s;user-select:none}
+.test-opt:hover:not(.locked){background:var(--paper);border-color:var(--rule)}
+.test-opt.correct{border-color:var(--green);background:rgba(46,110,46,.07)}
+.test-opt.wrong{border-color:var(--accent);background:rgba(200,75,46,.07)}
+.test-opt.locked{cursor:default}
+.opt-letter{font-family:var(--mono);font-size:12px;color:var(--ink3);flex-shrink:0;margin-top:.1rem;min-width:16px}
+.opt-text{font-size:14px;color:var(--ink2);line-height:1.55}
+.test-feedback{font-size:13.5px;line-height:1.65;padding:.85rem 1rem;border-radius:5px;display:none;border-left:3px solid}
+.test-feedback.show{display:block}
+.test-feedback.correct{background:rgba(46,110,46,.07);border-color:var(--green);color:#1a4a1a}
+.test-feedback.wrong{background:rgba(200,75,46,.07);border-color:var(--accent);color:#5a1a0a}
+@media(prefers-color-scheme:dark){
+  .test-feedback.correct{color:#80d080}
+  .test-feedback.wrong{color:#e08060}
+}
+.test-score{margin-top:.75rem;height:3px;background:var(--paper3);border-radius:2px;overflow:hidden}
+.test-score-fill{height:100%;background:var(--accent);width:0;transition:width .5s ease}
+
+.score-summary{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:2rem;text-align:center;margin:2rem 0;display:none}
+.score-summary.show{display:block}
+.score-big{font-family:var(--serif);font-size:3.5rem;font-weight:600;color:var(--accent);line-height:1}
+.score-sub{font-family:var(--mono);font-size:11px;color:var(--ink3);letter-spacing:.08em;margin:.5rem 0 1rem}
+.score-desc{font-family:var(--serif);font-size:1.1rem;font-style:italic;color:var(--ink2)}
+
+.rule{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:1.25rem 1.5rem;margin:1rem 0;border-left:3px solid var(--accent)}
+.rule-title{font-family:var(--mono);font-size:11px;letter-spacing:.08em;color:var(--accent);margin-bottom:.5rem}
+.rule-body{font-size:15px;color:var(--ink2);line-height:1.7}
+.rule-body strong{color:var(--ink)}
+.formula{font-family:var(--mono);font-size:12px;background:var(--paper3);border-radius:4px;padding:.6rem .9rem;margin:.75rem 0 0;color:var(--ink);line-height:1.6}
+
+.dt{width:100%;border-collapse:collapse;font-size:13.5px;margin:1.25rem 0}
+.dt th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);padding:7px 10px;border-bottom:2px solid var(--rule);text-align:left}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--ink2);vertical-align:top}
+.dt td:first-child{color:var(--ink);font-style:italic;font-size:13px}
+.dt td:nth-child(2){font-family:var(--mono);font-size:11px;color:var(--accent)}
+.dt tr:last-child td{border-bottom:none}
+.dt-wrap{overflow-x:auto;margin:1.25rem 0}
+
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.25rem 0}
+@media(max-width:480px){.mode-grid{grid-template-columns:1fr}}
+.mode-card{border-radius:6px;padding:1.1rem}
+.mode-pub{background:rgba(58,96,144,.08);border:1px solid rgba(58,96,144,.25)}
+.mode-priv{background:rgba(144,48,48,.08);border:1px solid rgba(144,48,48,.25)}
+.mode-title{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;margin-bottom:.75rem}
+.mode-pub .mode-title{color:#3a6090}
+.mode-priv .mode-title{color:#903030}
+@media(prefers-color-scheme:dark){
+  .mode-pub{background:rgba(58,96,144,.12);border-color:rgba(58,96,144,.3)}
+  .mode-priv{background:rgba(144,48,48,.12);border-color:rgba(144,48,48,.3)}
+  .mode-pub .mode-title{color:#80b0e0}
+  .mode-priv .mode-title{color:#e08080}
+}
+.mode-card ul{list-style:none;padding:0}
+.mode-card li{font-size:13px;color:var(--ink2);margin-bottom:.35rem;padding-left:.9rem;position:relative}
+.mode-card li::before{content:'›';position:absolute;left:0;color:var(--ink3)}
+
+/* COMPANION TEASER */
+.companion{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:1.75rem;margin-top:3rem;text-align:center}
+.companion-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:.75rem}
+.companion h3{font-family:var(--serif);font-size:1.4rem;font-weight:600;color:var(--ink);margin-bottom:.5rem;font-style:normal}
+.companion p{font-size:14px;color:var(--ink2);margin-bottom:0;max-width:500px;margin-left:auto;margin-right:auto}
+
+.footer{border-top:1px solid var(--rule);padding:2rem 0 1rem;margin-top:4rem;font-family:var(--mono);font-size:11px;color:var(--ink3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .1s;z-index:200}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-title">PROTOCOL STACK</span>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('spreface')">Preface</button>
+      <button class="nav-link" onclick="goTo('s01')">Intro</button>
+      <button class="nav-link" onclick="goTo('s02')">Stack</button>
+      <button class="nav-link" onclick="goTo('s03')">Handshake</button>
+      <button class="nav-link" onclick="goTo('s04')">Bandwidth</button>
+      <button class="nav-link" onclick="goTo('s05')">Errors</button>
+      <button class="nav-link" onclick="goTo('s06')">Case Study</button>
+      <button class="nav-link" onclick="goTo('s07')">Workplace</button>
+      <button class="nav-link" onclick="goTo('s08')">Tests</button>
+      <button class="nav-link" onclick="goTo('s09')">Manual</button>
+      <button class="nav-link" onclick="goTo('s10')">Dual Mode</button>
+      <button class="nav-link" onclick="goTo('s11')">Conclusion</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+<div class="header">
+  <div class="kicker">Systems Analysis · Communication Theory · Giblets Forge</div>
+  <h1>Human Interaction as a<br><span>Deterministic Protocol Stack</span></h1>
+  <div class="subtitle">A manual for operating on the wrong frequency</div>
+  <div class="meta">
+    <div class="meta-item">author — <b>James</b></div>
+    <div class="meta-item">type — <b>Systems analysis paper</b></div>
+    <div class="meta-item">status — <b>Publication draft</b></div>
+  </div>
+</div>
+
+<!-- PREFACE -->
+<div class="preface" id="spreface" style="scroll-margin-top:60px">
+  <p>It started with a sprinkler valve.</p>
+  <p>Sunday night. The manifold was apart on the kitchen floor, I'd ordered the wrong part, and Monday morning I walked into work carrying the whole story — the valve, the diagnosis, the wrong part, the detour. Someone in the kitchen asked how my weekend was. I told them. All of it.</p>
+  <p>I watched their face do something I'd seen a hundred times but never named. The smile that arrives a beat too late. The eyes that go slightly elsewhere. The laugh that isn't quite a laugh. And then: "Well, glad you figured it out."</p>
+  <p>They left. I stood there with my coffee wondering what I'd done wrong. I hadn't lied. I hadn't been unkind. I'd answered the question I was asked.</p>
+  <p>Except I hadn't. Not really. Because the question wasn't a question. And I'd spent thirty-something years not knowing that.</p>
+  <p>This paper is what I figured out afterwards. It's written for anyone who's had that same moment — the face, the laugh, the exit — and never understood what went wrong. The answer isn't that you're too much. The answer is that you were operating on the wrong layer.</p>
+  <p>Once you have the map, you can choose.</p>
+  <div class="preface-sig">— James · Upper Heyford · written on a Sunday morning</div>
+</div>
+
+<div class="abstract">
+  <div class="abstract-label">Abstract</div>
+  <p>Human social interaction operates on a narrow-bandwidth, low-complexity protocol designed for smoothness, not information transfer. High-throughput individuals often violate this protocol unintentionally by answering <em>literally</em> rather than <em>ritually</em>, producing observable error states in others: confusion, defensiveness, awkwardness, or social distancing.</p>
+  <p>This paper models social interaction as a deterministic communication stack, identifies the expected packet structure of common exchanges, explains how bandwidth mismatch leads to protocol violations, and provides both a self-diagnostic test suite and a practical navigation manual for dual-mode operation.</p>
+  <div class="keywords"><span>Keywords —</span> social protocol · bandwidth mismatch · handshake problem · dual-mode interface · neurotypical communication · high-throughput cognition</div>
+</div>
+
+<!-- 01 -->
+<div class="section" id="s01">
+  <div class="section-num">01</div>
+  <h2>Introduction — the social API</h2>
+  <p>Here is something nobody tells you. Social interaction is not information exchange.</p>
+  <p>You grow up thinking it is. Someone asks a question, you answer it. Someone makes a statement, you respond to its content. This seems obvious. This seems <strong>correct</strong>. It is not correct.</p>
+  <div class="pull">Social interaction is a handshake protocol — it exists to maintain relational equilibrium, not to transfer information.</div>
+  <p>High-bandwidth thinkers — people with high pattern recognition, fast associative processing, and a tendency toward literal interpretation — often discover the protocol exists <em>by breaking it</em>. We answer a question honestly. We provide real information. We treat the exchange as <em>semantic</em> rather than <em>ritual</em>. And then we watch someone's face do something strange.</p>
+  <p>The frozen smile. The awkward laugh. The subject change. The subtle step backward. We didn't say anything wrong. We didn't violate any explicit rule. But we broke the protocol.</p>
+  <p>This paper is the manual that should have existed twenty years ago.</p>
+</div>
+
+<!-- 02 -->
+<div class="section" id="s02">
+  <div class="section-num">02</div>
+  <h2>The social protocol stack</h2>
+  <p>Standard network models describe communication across seven layers — from physical signals to application content. Social interaction follows an isomorphic structure, with one critical difference: <strong>most daily interaction never leaves the lower layers</strong>.</p>
+  <div class="diagram">
+    <div class="diagram-label">Diagram 1</div>
+    <div class="diagram-title">THE SOCIAL PROTOCOL STACK</div>
+    <table class="stack">
+      <tr><td>layer 7</td><td>Application</td><td>Actual content and meaning — what is genuinely being communicated</td><td><span class="zone-rare">rare</span></td></tr>
+      <tr><td>layer 6</td><td>Presentation</td><td>Converting raw thought into socially acceptable format</td><td><span class="zone-rare">rare</span></td></tr>
+      <tr><td>layer 5</td><td>Session</td><td>Maintaining the connection over time — "we're still talking"</td><td><span class="zone-occ">occasional</span></td></tr>
+      <tr><td>layer 4</td><td>Transport</td><td>Bandwidth control — small talk, flow control, low-density exchange</td><td><span class="zone-daily">daily</span></td></tr>
+      <tr><td>layer 3</td><td>Network</td><td>Routing social intent — in-group signals, cooperative framing</td><td><span class="zone-daily">daily</span></td></tr>
+      <tr><td>layer 2</td><td>Link</td><td>Ritual phrases and handshakes — greetings, closings, acknowledgments</td><td><span class="zone-daily">daily</span></td></tr>
+      <tr><td>layer 1</td><td>Physical</td><td>Tone, posture, expression, eye contact, proxemics</td><td><span class="zone-daily">daily</span></td></tr>
+    </table>
+  </div>
+  <h3>Layer 2 — the link layer</h3>
+  <p>Ritual phrases. Greetings. Closings. "How are you?" "How was your weekend?" These are not statements with semantic content. They are <strong>link-layer handshakes</strong> — they acknowledge the other person's existence and signal willingness to maintain the connection. They carry no information. They are not meant to.</p>
+  <h3>Layer 6 — presentation</h3>
+  <p>Converting internal thought into acceptable external format. Your raw thought: <em>"That's an interesting claim but it fails to account for the 2018 data revision"</em> — the presentation layer renders it as: <em>"Hmm, I'd need to check the numbers on that."</em></p>
+  <h3>Layer 7 — application</h3>
+  <p>Actual content. Actual meaning. <strong>This layer is almost never used in routine social interaction.</strong> When someone asks "How are you?" they are performing a Layer 2 handshake, not requesting a Layer 7 health report.</p>
+</div>
+
+<!-- 03 -->
+<div class="section" id="s03">
+  <div class="section-num">03</div>
+  <h2>The handshake problem</h2>
+  <div class="diagram">
+    <div class="diagram-label">Diagram 2</div>
+    <div class="diagram-title">HANDSHAKE vs. GENUINE QUESTION</div>
+    <div style="font-family:var(--mono);font-size:12px;color:var(--ink3);margin-bottom:.75rem">input: "Did you have a nice weekend?"</div>
+    <div class="hs-grid">
+      <div class="hs-card">
+        <div class="hs-card-title">As a question (semantic)</div>
+        <ul><li>Requests information</li><li>Expects truthful answer</li><li>Content varies</li><li>High bandwidth</li><li>Truth matters</li></ul>
+      </div>
+      <div class="hs-card">
+        <div class="hs-card-title">As a handshake (ritual)</div>
+        <ul><li>Acknowledges person</li><li>Expects fixed return</li><li>Content is fixed</li><li>Zero bandwidth</li><li>Protocol matters</li></ul>
+      </div>
+    </div>
+    <div class="response response-fail">
+      <div class="response-label">High-throughput response</div>
+      <div class="response-text">"It was okay. I spent three hours debugging a CI failure that turned out to be a whitespace issue, then I went for a walk and saw a heron."</div>
+      <div class="response-status status-fail">protocol: FAIL · bandwidth: HIGH · outcome: CONFUSION</div>
+    </div>
+    <div class="response response-pass">
+      <div class="response-label">Expected response</div>
+      <div class="response-text">"Yeah good thanks, you?"</div>
+      <div class="response-status status-pass">protocol: PASS · bandwidth: LOW · outcome: CONTINUATION</div>
+    </div>
+  </div>
+
+  <div class="diagram">
+    <div class="diagram-label">Diagram 3</div>
+    <div class="diagram-title">HANDSHAKE DETECTION FLOW</div>
+    <div class="flow">
+      <div class="flow-node start">Incoming signal received</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-node neutral">Would "Good, thanks, you?" satisfy this?</div>
+      <div class="flow-arrow"></div>
+      <div class="flow-branch">
+        <div class="flow-side">
+          <div class="flow-yes">YES</div>
+          <div class="flow-branch-arrow"><div class="arrow-line"></div></div>
+          <div class="flow-node correct">Layer 2 handshake<br><span style="font-size:10px;opacity:.7">respond with ritual token</span></div>
+          <div class="flow-arrow"></div>
+          <div class="flow-node correct" style="font-size:11px">"Good thanks, you?" ✓</div>
+        </div>
+        <div style="display:flex;align-items:center;padding-top:1.5rem;color:var(--rule);font-size:18px">│</div>
+        <div class="flow-side">
+          <div class="flow-no">NO</div>
+          <div class="flow-branch-arrow"><div class="arrow-line"></div></div>
+          <div class="flow-node neutral">Does the person lean in<br>when you go deep?</div>
+          <div class="flow-arrow"></div>
+          <div class="flow-branch" style="margin:0">
+            <div class="flow-side">
+              <div class="flow-yes" style="font-size:9px">YES</div>
+              <div class="flow-branch-arrow"><div class="arrow-line"></div></div>
+              <div class="flow-node correct" style="font-size:11px">Private mode<br>Layer 6–7 safe ✓</div>
+            </div>
+            <div style="display:flex;align-items:center;padding-top:1rem;color:var(--rule);font-size:14px">│</div>
+            <div class="flow-side">
+              <div class="flow-no" style="font-size:9px">UNCERTAIN</div>
+              <div class="flow-branch-arrow"><div class="arrow-line"></div></div>
+              <div class="flow-node wrong" style="font-size:11px">Start Layer 4<br>escalate only if confirmed</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p>The handshake problem is simple: a ritual exchange <em>looks</em> like a question/answer pair but <em>functions</em> as a handshake. When you answer semantically, you are <strong>sending a high-bandwidth packet on a low-bandwidth channel</strong>. The receiver's social parser drops the packet or returns an error. Both parties leave feeling bad. Neither knows why.</p>
+</div>
+
+<!-- 04 -->
+<div class="section" id="s04">
+  <div class="section-num">04</div>
+  <h2>Bandwidth mismatch</h2>
+  <div class="diagram">
+    <div class="diagram-label">Diagram 4</div>
+    <div class="diagram-title">BANDWIDTH MISMATCH EFFECTS</div>
+    <div class="bw-grid">
+      <div class="bw-person">
+        <div class="bw-person-title">High-throughput person</div>
+        <div class="bw-bar"><div class="bw-bar-label">Processing capacity</div><div class="bw-track"><div class="bw-fill bw-fill-h" style="width:0" data-w="90%"></div></div></div>
+        <div class="bw-bar"><div class="bw-bar-label">Signal sent</div><div class="bw-track"><div class="bw-fill bw-fill-h" style="width:0" data-w="92%"></div></div></div>
+        <div style="margin-top:.75rem;font-size:12px;color:var(--ink2);font-style:italic">"Actually, the weekend was complex because..."</div>
+        <div class="bw-error"><div class="bw-error-title" style="color:var(--ink3)">Receives</div>"That's... interesting." [pause] "Anyway..."<br><span style="color:var(--accent)">→ Confusion. "What did I do wrong?"</span></div>
+      </div>
+      <div class="bw-arrow-col">
+        <span style="writing-mode:vertical-rl;font-size:9px;letter-spacing:.1em">HIGH BW</span>
+        <div class="bw-arrow-line"></div>
+        <span>→</span>
+        <div class="bw-arrow-line"></div>
+        <span style="writing-mode:vertical-rl;font-size:9px;letter-spacing:.1em">OVERLOAD</span>
+      </div>
+      <div class="bw-person">
+        <div class="bw-person-title">Low-bandwidth person</div>
+        <div class="bw-bar"><div class="bw-bar-label">Processing capacity</div><div class="bw-track"><div class="bw-fill bw-fill-m" style="width:0" data-w="45%"></div></div></div>
+        <div class="bw-bar"><div class="bw-bar-label">Signal expected</div><div class="bw-track"><div class="bw-fill bw-fill-m" style="width:0" data-w="42%"></div></div></div>
+        <div style="margin-top:.75rem;font-size:12px;color:var(--ink2);font-style:italic">Expected: "Yeah good, you?"</div>
+        <div class="bw-error"><div class="bw-error-title">Actual outcome</div>Cognitive overload · protocol error · threat response · social distancing</div>
+      </div>
+    </div>
+  </div>
+  <p>This is not a failure of either person. It is a <strong>bandwidth mismatch</strong> compounded by <strong>invisible protocol expectations</strong>. Neither party has done anything wrong by their own model. The models are simply incompatible at this layer.</p>
+</div>
+
+<!-- 05 -->
+<div class="section" id="s05">
+  <div class="section-num">05</div>
+  <h2>Observed error states</h2>
+  <p>When a high-bandwidth thinker violates social protocol, the other party displays observable error states. These are not random. They follow a predictable severity hierarchy.</p>
+  <div class="diagram">
+    <div class="diagram-label">Diagram 5</div>
+    <div class="diagram-title">PROTOCOL VIOLATION ERROR STATES</div>
+    <div class="severity-row"><span class="sev-badge sev-1">severity 1 — mild</span><div class="sev-items"><span class="sev-tag">slight pause</span><span class="sev-tag">blink rate increases</span><span class="sev-tag">head tilt</span><span class="sev-tag">"Oh."</span></div></div>
+    <div class="severity-row"><span class="sev-badge sev-2">severity 2 — moderate</span><div class="sev-items"><span class="sev-tag">frozen smile</span><span class="sev-tag">awkward laugh</span><span class="sev-tag">"That's... interesting."</span><span class="sev-tag">subject change</span></div></div>
+    <div class="severity-row"><span class="sev-badge sev-3">severity 3 — marked</span><div class="sev-items"><span class="sev-tag">micro-defensiveness</span><span class="sev-tag">"I was just being friendly..."</span><span class="sev-tag">"Don't overthink everything."</span><span class="sev-tag">step backward</span></div></div>
+    <div class="severity-row"><span class="sev-badge sev-4">severity 4 — severe</span><div class="sev-items"><span class="sev-tag">"You're too intense."</span><span class="sev-tag">"Why make everything weird?"</span><span class="sev-tag">social withdrawal</span><span class="sev-tag">active avoidance</span></div></div>
+  </div>
+  <p>These error states are not judgments about your character. They are <strong>protocol mismatch errors</strong>. When someone says "you're overthinking it," they are saying: <em>"You responded at the wrong layer and I don't have vocabulary for that, so I'm naming the only thing I can see."</em></p>
+  <p>This is like a TCP stack saying "packet too large" — but the user hears "you talk too much."</p>
+</div>
+
+<!-- 06 -->
+<div class="section" id="s06">
+  <div class="section-num">06</div>
+  <h2>Case study — the weekend question</h2>
+  <div class="case">
+    <div class="case-label">Case A — protocol violation</div>
+    <div class="case-speaker">Colleague</div>
+    <div class="case-line">"Did you have a nice weekend?"</div>
+    <div class="case-speaker">Response (Layer 7)</div>
+    <div class="case-line">"It was mixed, honestly. Saturday was fine — did some reading, got lunch — but Sunday I got into this thing with the sprinkler system where the valve wouldn't close and I ended up taking apart the whole manifold..."</div>
+    <div class="case-note">→ Frozen smile. Awkward laugh. Subject change. The interaction is damaged.</div>
+    <hr class="case-divider">
+    <div class="case-label">Case B — protocol compliant</div>
+    <div class="case-speaker">Response (Layer 2)</div>
+    <div class="case-line">"Yeah good thanks, you?"</div>
+    <div class="case-note">→ Smooth continuation. No error states. What changed: not honesty, not depth — just layer selection.</div>
+  </div>
+  <h3>The secondary case — the false opener</h3>
+  <p><em>"We should get coffee sometime."</em> This is <strong>not a scheduling proposal</strong>. It is a Layer 3 signal meaning "I regard our relationship positively." The correct response is <em>"Yeah, definitely!"</em> — not <em>"When? Here's my Calendly."</em></p>
+  <p>Treating a Layer 3 social affirmation as a Layer 7 logistical commitment produces immediate Severity 2 error states. The other person will feel cornered. You will feel rejected. Neither of you will know why.</p>
+</div>
+
+<!-- 07 WORKPLACE -->
+<div class="section" id="s07">
+  <div class="section-num">07</div>
+  <h2>Why this matters in workplaces</h2>
+  <p>The workplace is the highest-density environment for protocol mismatch. It combines the social pressure of repeated daily contact with the cognitive stakes of professional reputation — and it does so across a population of people who have wildly different bandwidth assumptions operating under the fiction that they're all "being professional."</p>
+  <p>Protocol violations in workplaces don't just produce awkwardness. They produce <strong>career friction</strong>. They are misread as personality flaws, attitude problems, poor communication skills, or social immaturity. The high-bandwidth thinker who answers literally, challenges assumptions, or provides unsolicited detail is assessed as "difficult" or "intense" — not as someone running a different protocol.</p>
+  <h3>The four most common workplace mismatches</h3>
+  <div class="workplace-grid">
+    <div class="workplace-card">
+      <div class="workplace-card-title">The status meeting</div>
+      <p>A meeting opened with "how is everyone?" is a Layer 2–3 ritual. It is not an invitation for actual status reports. The person who says "actually, I'm blocked on X and concerned about Y" has answered a handshake with a Layer 7 packet. They will be regarded as difficult, not as honest.</p>
+    </div>
+    <div class="workplace-card">
+      <div class="workplace-card-title">The feedback ambush</div>
+      <p>"What do you think?" in a group setting is almost always a Layer 3 social signal requesting mild affirmation. It is rarely a genuine request for critical analysis. Providing thorough, honest critique in response is a Severity 2–3 violation — especially in the presence of the person's manager.</p>
+    </div>
+    <div class="workplace-card">
+      <div class="workplace-card-title">The corridor decision</div>
+      <p>"Quick thoughts on this?" while passing in a corridor is a Layer 4 flow-control request. It is seeking a brief, low-commitment response that maintains momentum. A thorough analysis stops the person's movement, occupies their attention, and reads as an imposition — however useful the analysis is.</p>
+    </div>
+    <div class="workplace-card">
+      <div class="workplace-card-title">The presentation applause</div>
+      <p>After a colleague presents: "Great work, really enjoyed that" is a Layer 3 affirmation. It is not an invitation to discuss methodology. "Thanks — though I thought the third section needed stronger data" is a protocol violation. The colleague offered warmth. You have responded with critique. Severity 2 incoming.</p>
+    </div>
+  </div>
+  <h3>The hidden career cost</h3>
+  <p>The real damage from workplace protocol mismatch is not individual awkward moments — it is the <strong>accumulated reputation</strong> that forms from dozens of them over months. No single incident is decisive. But the pattern is: this person makes interactions feel heavy, unpredictable, effortful. They become subtly avoided. Not invited to the informal conversations where actual decisions get made. Passed over in favour of someone more "easy to work with" — which means, someone who runs compatible protocol.</p>
+  <div class="dt-wrap">
+    <table class="cost-table">
+      <tr><th>What they observe</th><th>What they label it</th><th>What it actually is</th></tr>
+      <tr><td>"Answers too literally"</td><td>Poor communication skills</td><td>Layer 7 response to Layer 2 handshake</td></tr>
+      <tr><td>"Always has to question everything"</td><td>Difficult, contrarian</td><td>Semantic processing of a ritual affirmation</td></tr>
+      <tr><td>"Too much information"</td><td>Lacks social awareness</td><td>High-bandwidth packet on low-bandwidth channel</td></tr>
+      <tr><td>"Intense, hard to read"</td><td>Poor interpersonal skills</td><td>Absence of Layer 1 ritual signalling</td></tr>
+      <tr><td>"Doesn't do small talk"</td><td>Unfriendly, cold</td><td>Efficient protocol — skips handshake, goes to content</td></tr>
+    </table>
+  </div>
+  <p>None of these observations are wrong, exactly. They are accurate descriptions of protocol-incompatible behaviour. The problem is the label — which treats a <strong>technical mismatch as a character defect</strong>. Understanding the stack doesn't make the friction disappear. But it does mean you can choose where to apply protocol compliance and where to let your actual bandwidth show.</p>
+</div>
+
+<!-- 08 TESTS -->
+<div class="section" id="s08">
+  <div class="section-num">08</div>
+  <h2>Self-diagnostic test suite</h2>
+  <p>Five scenarios. Each tests a specific failure mode. Select your answer before reading the analysis.</p>
+
+  <div class="test" id="t1">
+    <div class="test-header"><span class="test-num">test 01</span><span class="test-title">The kitchen handshake</span></div>
+    <div class="test-body">
+      <div class="test-scenario">Monday 9am. Colleague passes you in the kitchen, clearly mid-commute headspace. "How's your morning going?" What is the optimal response?</div>
+      <div class="test-options">
+        <div class="test-opt" onclick="pick(1,'a')"><span class="opt-letter">A</span><span class="opt-text">"Honestly not great — I'm still a bit bleary, had trouble sleeping, and the inbox is already—"</span></div>
+        <div class="test-opt" onclick="pick(1,'b')"><span class="opt-letter">B</span><span class="opt-text">"Yeah good thanks, you?"</span></div>
+        <div class="test-opt" onclick="pick(1,'c')"><span class="opt-letter">C</span><span class="opt-text">[Nod with minimal verbals and move on]</span></div>
+        <div class="test-opt" onclick="pick(1,'d')"><span class="opt-letter">D</span><span class="opt-text">"Fine" [no reciprocation]</span></div>
+      </div>
+      <div class="test-feedback correct" id="fb1-b">B is correct. Pure Layer 2 handshake. "Yeah good thanks, you?" costs nothing, completes the ritual, and maintains the relational connection. Option A is a Layer 7 response to a Layer 2 signal — Severity 2–3 error state incoming. Option D fails because it doesn't return the packet. The ritual requires the reciprocation.</div>
+      <div class="test-feedback wrong" id="fb1-a">Incorrect. Severity 2–3 violation. Layer 7 response to a Layer 2 handshake. The colleague did not request a status report on your sleep quality. They performed a greeting ritual. They will carry the resulting awkwardness through the day.</div>
+      <div class="test-feedback wrong" id="fb1-c">Partially acceptable, but risky. A nod can work if warm and clearly acknowledging, but it leaves the handshake half-complete. Between acquaintances this reads as cold. B is cleaner.</div>
+      <div class="test-feedback wrong" id="fb1-d">Close but incomplete. "Fine" signals compliance, but failing to reciprocate ("you?") breaks the expected call-and-response structure. The ritual requires the return packet — always return the packet.</div>
+      <div class="test-score"><div class="test-score-fill" id="sf1"></div></div>
+    </div>
+  </div>
+
+  <div class="test" id="t2">
+    <div class="test-header"><span class="test-num">test 02</span><span class="test-title">The compliment deflection</span></div>
+    <div class="test-body">
+      <div class="test-scenario">Colleague says: "You did a great job in that meeting." How do you respond?</div>
+      <div class="test-options">
+        <div class="test-opt" onclick="pick(2,'a')"><span class="opt-letter">A</span><span class="opt-text">"Thanks! I was actually worried the third section was under-prepared, and I think my point about the Q3 discrepancy got lost because I phrased it wrong."</span></div>
+        <div class="test-opt" onclick="pick(2,'b')"><span class="opt-letter">B</span><span class="opt-text">"That means a lot, thank you." / "Thanks — you were great too."</span></div>
+        <div class="test-opt" onclick="pick(2,'c')"><span class="opt-letter">C</span><span class="opt-text">"I don't think so — I stumbled on the opening and the data was weak."</span></div>
+        <div class="test-opt" onclick="pick(2,'d')"><span class="opt-letter">D</span><span class="opt-text">"Oh, I just read the brief."</span></div>
+      </div>
+      <div class="test-feedback correct" id="fb2-b">B is correct. A compliment is a Layer 3 social affirmation, not an invitation for a post-mortem. Receive the warmth, return warmth, move on.</div>
+      <div class="test-feedback wrong" id="fb2-a">Incorrect. Severity 2. Self-critique in response to a compliment is one of the most common high-bandwidth failure modes. The urge to be accurate overrides the social function of the exchange. The other person now feels awkward for having said something nice.</div>
+      <div class="test-feedback wrong" id="fb2-c">Incorrect. Severity 2–3. Openly contradicting a compliment converts a positive Layer 3 signal into an awkward debate about your own performance.</div>
+      <div class="test-feedback wrong" id="fb2-d">Incorrect. Better than C, but deflecting with "I just read the brief" rejects the warmth being offered. Let them affirm you. Say thank you.</div>
+      <div class="test-score"><div class="test-score-fill" id="sf2"></div></div>
+    </div>
+  </div>
+
+  <div class="test" id="t3">
+    <div class="test-header"><span class="test-num">test 03</span><span class="test-title">The false scheduling proposal</span></div>
+    <div class="test-body">
+      <div class="test-scenario">Someone you've just met at a professional event says: "We should definitely catch up properly sometime!" What is the appropriate response?</div>
+      <div class="test-options">
+        <div class="test-opt" onclick="pick(3,'a')"><span class="opt-letter">A</span><span class="opt-text">"Yes! I'm free Thursday afternoons and most of next week — want to grab a slot now?"</span></div>
+        <div class="test-opt" onclick="pick(3,'b')"><span class="opt-letter">B</span><span class="opt-text">"Definitely, let's do that!" [exchange details if the moment allows naturally]</span></div>
+        <div class="test-opt" onclick="pick(3,'c')"><span class="opt-letter">C</span><span class="opt-text">"Sure — are you thinking coffee or a call?"</span></div>
+        <div class="test-opt" onclick="pick(3,'d')"><span class="opt-letter">D</span><span class="opt-text">"I appreciate that but to be honest I'm quite busy at the moment, so we'll see."</span></div>
+      </div>
+      <div class="test-feedback correct" id="fb3-b">B is correct. "We should catch up" is a Layer 3 warmth signal, not a scheduling request. Mirror warmth without pinning the other person to a commitment they haven't mentally made.</div>
+      <div class="test-feedback wrong" id="fb3-a">Incorrect. Severity 3. You've treated a Layer 3 social affirmation as a Layer 7 logistical proposal. The person now feels cornered by their own pleasantry. This is one of the most common high-bandwidth pattern mismatches.</div>
+      <div class="test-feedback wrong" id="fb3-c">Incorrect, but mild. Still treating a social ritual as a logistics problem. "Coffee or call?" forces a specification the person hasn't mentally committed to.</div>
+      <div class="test-feedback wrong" id="fb3-d">Incorrect. Responding to a Layer 3 warmth signal with literal honesty about your schedule is a category error. This reads as cold even though you were being "honest."</div>
+      <div class="test-score"><div class="test-score-fill" id="sf3"></div></div>
+    </div>
+  </div>
+
+  <div class="test" id="t4">
+    <div class="test-header"><span class="test-num">test 04</span><span class="test-title">The error state recovery</span></div>
+    <div class="test-body">
+      <div class="test-scenario">You're mid-explanation of something that genuinely fascinates you. 90 seconds in. The other person's eyes have gone slightly distant and they've said "mmm" twice. What do you do?</div>
+      <div class="test-options">
+        <div class="test-opt" onclick="pick(4,'a')"><span class="opt-letter">A</span><span class="opt-text">Finish the thought — it would be incoherent to stop halfway.</span></div>
+        <div class="test-opt" onclick="pick(4,'b')"><span class="opt-letter">B</span><span class="opt-text">Stop. Return to them: "Sorry — am I going on? What did you want to ask about?"</span></div>
+        <div class="test-opt" onclick="pick(4,'c')"><span class="opt-letter">C</span><span class="opt-text">Accelerate and compress — get to the point faster.</span></div>
+        <div class="test-opt" onclick="pick(4,'d')"><span class="opt-letter">D</span><span class="opt-text">Cut cleanly: "—anyway, I'm probably getting too into it. What's on your side?"</span></div>
+      </div>
+      <div class="test-feedback correct" id="fb4-d">D is correct. Severity 1–2 error state identified in real time. Cut the transmission, acknowledge lightly, hand the channel back. The mid-sentence cut signals social awareness, which partially repairs the violation. "What's on your side?" reopens the channel at Layer 4.</div>
+      <div class="test-feedback wrong" id="fb4-a">Incorrect. Severity escalation. You've identified the error state and chosen to continue transmitting. By the time you finish, you'll have escalated from Severity 1 to Severity 2.</div>
+      <div class="test-feedback wrong" id="fb4-b">Close but clunky. "Sorry — am I going on?" invites a socially obligatory "no no, it's fine" which restarts the awkwardness. D cuts without requiring a reassurance response.</div>
+      <div class="test-feedback wrong" id="fb4-c">Incorrect. Accelerating compounds the overload — you're still transmitting, just faster. You will reach the end of your point and find them no more engaged than before.</div>
+      <div class="test-score"><div class="test-score-fill" id="sf4"></div></div>
+    </div>
+  </div>
+
+  <div class="test" id="t5">
+    <div class="test-header"><span class="test-num">test 05</span><span class="test-title">Finding your people</span></div>
+    <div class="test-body">
+      <div class="test-scenario">You answer a throwaway question with a genuinely complex response. Instead of error states, the other person leans forward, interrupts with a follow-up question, and seems more engaged, not less. What has just happened?</div>
+      <div class="test-options">
+        <div class="test-opt" onclick="pick(5,'a')"><span class="opt-letter">A</span><span class="opt-text">You got lucky — they happened to know about this topic.</span></div>
+        <div class="test-opt" onclick="pick(5,'b')"><span class="opt-letter">B</span><span class="opt-text">They are being polite and will disengage soon.</span></div>
+        <div class="test-opt" onclick="pick(5,'c')"><span class="opt-letter">C</span><span class="opt-text">A protocol break has functioned as a high-bandwidth handshake — this person is also running a non-standard protocol.</span></div>
+        <div class="test-opt" onclick="pick(5,'d')"><span class="opt-letter">D</span><span class="opt-text">You have misjudged the signal — any engagement at this stage is just social momentum.</span></div>
+      </div>
+      <div class="test-feedback correct" id="fb5-c">C is correct. When someone doesn't display error states in response to a high-bandwidth signal, they are almost certainly also running a non-standard protocol. The lean-forward and follow-up question are the return handshake. This is recognition. When you find them, don't switch back to public mode.</div>
+      <div class="test-feedback wrong" id="fb5-a">Incorrect. Topic familiarity alone doesn't explain lean-in, follow-up questions, and increased engagement. The absence of expected error states is diagnostically significant.</div>
+      <div class="test-feedback wrong" id="fb5-b">Incorrect. Polite disengagement looks like a frozen smile, "that's interesting," and graceful withdrawal — not increased engagement. Leaning forward and asking follow-up questions is not a politeness behaviour.</div>
+      <div class="test-feedback wrong" id="fb5-d">Incorrect. Social momentum produces nodding and "mmm," not follow-up questions and physical lean-in. Trust the diagnostic.</div>
+      <div class="test-score"><div class="test-score-fill" id="sf5"></div></div>
+    </div>
+  </div>
+
+  <div class="score-summary" id="score-box">
+    <div class="score-big" id="score-num">0/5</div>
+    <div class="score-sub">protocol compatibility score</div>
+    <div class="score-desc" id="score-desc"></div>
+  </div>
+</div>
+
+<!-- 09 MANUAL -->
+<div class="section" id="s09">
+  <div class="section-num">09</div>
+  <h2>The navigation manual</h2>
+  <p>Calibration tools for conscious mode-switching. Not social tricks — structural adjustments.</p>
+
+  <h3>Rule 1 — identify the layer before you respond</h3>
+  <div class="rule">
+    <div class="rule-title">The layer test</div>
+    <div class="rule-body">Before responding to any incoming signal, ask: <strong>is this a handshake or a question?</strong> The fastest diagnostic: would the asker be satisfied by "Good, thanks, you?" If yes, it's a handshake. Even for genuine questions, start low and escalate only if the other person signals interest.</div>
+    <div class="formula">IF incoming_signal.type == HANDSHAKE → respond at Layer 2<br>IF incoming_signal.type == QUESTION  → start Layer 4, escalate if confirmed</div>
+  </div>
+
+  <h3>Rule 2 — the minimum viable packet</h3>
+  <div class="rule">
+    <div class="rule-title">Default to compression</div>
+    <div class="rule-body">In any uncertain channel, send the minimum viable packet. <strong>You can always expand. You cannot un-transmit.</strong> One sentence matching the incoming layer, plus reciprocation.</div>
+    <div class="formula">minimum_packet = layer_matched_response + "you?" | "what about you?"</div>
+  </div>
+
+  <h3>Rule 3 — read the error state in real time</h3>
+  <div class="rule">
+    <div class="rule-title">Error state monitoring</div>
+    <div class="rule-body">Monitor for Severity 1 signals while talking: slight pause, eye-distant, reduced eye contact. <strong>At Severity 1 you can still recover with minimal cost. By Severity 2 you are in recovery mode. By Severity 3 the interaction is damaged.</strong></div>
+    <div class="formula">IF error_state >= SEVERITY_1 → cut_transmission, hand_back_channel<br>IF error_state >= SEVERITY_2 → switch_to_public_mode, do_not_reopen<br>IF error_state >= SEVERITY_3 → acknowledge, change_subject, exit_gracefully</div>
+  </div>
+
+  <h3>Rule 4 — mode switching is not deception</h3>
+  <div class="rule">
+    <div class="rule-title">The bilingualism analogy</div>
+    <div class="rule-body">When you switch to public mode, you are not hiding your true self. You are speaking the language of the environment. A person who speaks English in London and French in Paris is not being deceptive. <strong>Public mode is not masking.</strong> Masking is <em>believing</em> public mode is who you are.</div>
+  </div>
+
+  <h3>Rule 5 — identify high-bandwidth safe channels</h3>
+  <div class="rule">
+    <div class="rule-title">Finding private-mode contexts</div>
+    <div class="rule-body">Does the person lean in when you go deep? Follow-up questions rather than subject changes? Conversation getting faster and more specific? If yes — <strong>stop filtering</strong>. You are on a safe channel.</div>
+  </div>
+
+  <h3>Rule 6 — the recovery sequence</h3>
+  <div class="rule">
+    <div class="rule-title">When you've already broken protocol</div>
+    <div class="rule-body">Do not double down, apologise extensively, or explain. Execute: <strong>acknowledge lightly → hand back the channel → return to public mode.</strong> <em>"—anyway, I'm probably getting into it. What's going on with you?"</em> is the full sequence in one sentence.</div>
+    <div class="formula">recovery = light_acknowledge + channel_return + public_mode_continue</div>
+  </div>
+
+  <h3>Quick-reference decision table</h3>
+  <div class="dt-wrap">
+    <table class="dt">
+      <tr><th>Signal received</th><th>Layer</th><th>Public mode</th><th>Private mode</th></tr>
+      <tr><td>"How are you?"</td><td>L2</td><td>"Good, thanks, you?"</td><td>Only if they asked for real.</td></tr>
+      <tr><td>"How was your weekend?"</td><td>L2</td><td>"Yeah good, you?"</td><td>The full account.</td></tr>
+      <tr><td>"We should catch up sometime."</td><td>L3</td><td>"Yeah, definitely!"</td><td>Always L3 — no private mode.</td></tr>
+      <tr><td>"You did great in that meeting."</td><td>L3</td><td>"Thanks, that means a lot."</td><td>Accept warmth. Save post-mortem.</td></tr>
+      <tr><td>"You're overthinking it."</td><td>L3 err</td><td>"Yeah, probably." [move on]</td><td>"No, I'm answering your question." — private only.</td></tr>
+      <tr><td>"That's interesting." [flat]</td><td>Err S2</td><td>"Ha — anyway." [change subject]</td><td>N/A — switch to public.</td></tr>
+      <tr><td>Long silence after your response</td><td>Err S1</td><td>"—anyway. What about you?"</td><td>In private mode: silence is fine.</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- 10 -->
+<div class="section" id="s10">
+  <div class="section-num">10</div>
+  <h2>The dual-mode interface</h2>
+  <p>The solution for high-bandwidth thinkers is not to become low-bandwidth. That is impossible and undesirable. The solution is a <strong>dual-mode interface</strong> with explicit mode switching.</p>
+  <div class="mode-grid">
+    <div class="mode-card mode-pub">
+      <div class="mode-title">mode 1 — public</div>
+      <ul>
+        <li>Ritual answers to ritual questions</li>
+        <li>Predictable response patterns</li>
+        <li>Short utterances, high redundancy</li>
+        <li>Socially safe by default</li>
+        <li>Auto-activates in public contexts</li>
+      </ul>
+    </div>
+    <div class="mode-card mode-priv">
+      <div class="mode-title">mode 2 — private</div>
+      <ul>
+        <li>Honest answers to real questions</li>
+        <li>Complex, detailed responses</li>
+        <li>High novelty, low redundancy</li>
+        <li>Intentionally activated</li>
+        <li>Requires confirmed safe channel</li>
+      </ul>
+    </div>
+  </div>
+  <p>The deception would be the opposite: believing public mode is who you are, and losing access to your own high-bandwidth processing. That is not adaptation. That is masking. And it is exhausting.</p>
+  <p>Dual-mode operation is conscious mode switching. You know which mode you're in. You choose it. You can exit it at any time.</p>
+</div>
+
+<!-- 11 -->
+<div class="section" id="s11">
+  <div class="section-num">11</div>
+  <h2>Conclusion</h2>
+  <p>Social interaction is not about truth. It is about <strong>bandwidth matching</strong>.</p>
+  <p>Most people operate on a low-bandwidth, highly predictable protocol designed for smoothness and safety. They are not being shallow. They are being <em>efficient</em> — for their cognitive architecture.</p>
+  <p>High-bandwidth thinkers are not broken. We are running a different protocol. A richer one. A more information-dense one. But one that overloads the standard receiver.</p>
+  <p>The solution is dual-mode operation: public mode for compatibility, private mode for authenticity. You switch modes consciously. You know which one you're in. You do not confuse one for the other.</p>
+  <div class="pull">"You're overthinking it" is not a character assessment. It is a TCP packet error: buffer too large. Now you have the stack trace.</div>
+  <p>And when someone asks you "how was your weekend?" — you decide. Do you want to handshake? Or do you want to talk? Both answers are correct. They just go to different layers.</p>
+</div>
+
+<!-- COMPANION -->
+<div class="companion">
+  <div class="companion-label">Companion piece — in development</div>
+  <h3>The High-Bandwidth Survival Guide</h3>
+  <p>A practical field manual for navigating workplaces, relationships, and social environments when you're running on a different frequency. Applying the protocol stack model to interviews, negotiations, conflict, collaboration, and the specific exhaustion of being the most literal person in every room.</p>
+</div>
+
+<div class="footer">
+  <span>Sunday mid-morning · coffee finished · protocol documented</span>
+  <span>Giblets Forge · publication draft</span>
+</div>
+
+</div><!-- /page -->
+
+<script>
+const answers={1:'b',2:'b',3:'b',4:'d',5:'c'};
+const answered={};
+let score=0;
+
+function pick(q,opt){
+  if(answered[q])return;
+  answered[q]=opt;
+  const test=document.getElementById('t'+q);
+  test.querySelectorAll('.test-opt').forEach(function(o){
+    o.classList.add('locked');
+    const l=o.querySelector('.opt-letter').textContent.trim().toLowerCase();
+    if(l===answers[q])o.classList.add('correct');
+    else if(l===opt)o.classList.add('wrong');
+  });
+  const fb=document.getElementById('fb'+q+'-'+opt);
+  if(fb)fb.classList.add('show');
+  const fill=document.getElementById('sf'+q);
+  fill.style.width='100%';
+  if(answers[q]===opt){score++;fill.style.background='var(--green)';}
+  if(Object.keys(answered).length===5)showScore();
+}
+
+function showScore(){
+  const box=document.getElementById('score-box');
+  box.classList.add('show');
+  document.getElementById('score-num').textContent=score+'/5';
+  const d=['The protocol is running you. Read the manual again.',
+    'Partial awareness. The mismatch is still live. Focus on layer identification.',
+    'You understand the structure. Real-time detection needs work.',
+    'Strong awareness. The remaining gaps are edge cases.',
+    'Full protocol map loaded. Run private mode with confidence.'];
+  document.getElementById('score-desc').textContent=d[score];
+  setTimeout(function(){box.scrollIntoView({behavior:'smooth',block:'center'})},200);
+}
+
+function goTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const sectionIds=['spreface','s01','s02','s03','s04','s05','s06','s07','s08','s09','s10','s11'];
+window.addEventListener('scroll',function(){
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress').style.width=Math.min(pct,100)+'%';
+  const links=document.querySelectorAll('.nav-link');
+  let active=0;
+  sectionIds.forEach(function(id,i){
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<120)active=i;
+  });
+  links.forEach(function(l,i){l.classList.toggle('active',i===active)});
+});
+
+const obs=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting){
+      e.target.querySelectorAll('.bw-fill[data-w]').forEach(function(f){
+        setTimeout(function(){f.style.width=f.dataset.w;},100);
+      });
+    }
+  });
+},{threshold:.3});
+const bwEl=document.querySelector('#s04 .diagram');
+if(bwEl)obs.observe(bwEl);
+</script>
+</body>
+</html>

@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The High-Bandwidth Survival Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=Karla:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#1a1816;--ink2:#4a4845;--ink3:#8a8680;
+  --paper:#fdfcf9;--paper2:#f5f3ee;--paper3:#ebe8e0;
+  --accent:#c84b2e;--green:#2e6e2e;
+  --rule:#d4cfc4;
+  --mono:'IBM Plex Mono',monospace;
+  --serif:'Playfair Display',Georgia,serif;
+  --sans:'Karla','Helvetica Neue',sans-serif;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --ink:#f0ede8;--ink2:#b8b4ad;--ink3:#7a7875;
+    --paper:#18181a;--paper2:#22211f;--paper3:#2c2b28;
+    --accent:#e0694a;--green:#5aaa5a;--rule:#38362f;
+  }
+}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.75}
+
+.page{max-width:760px;margin:0 auto;padding:3rem 2rem 6rem}
+@media(max-width:600px){.page{padding:2rem 1.25rem 4rem}}
+
+.nav{position:sticky;top:0;z-index:100;background:var(--paper);border-bottom:1px solid var(--rule);padding:.6rem 0}
+.nav-inner{max-width:760px;margin:0 auto;padding:0 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-title{font-family:var(--mono);font-size:11px;color:var(--accent);white-space:nowrap;letter-spacing:.06em;flex-shrink:0}
+.nav-links{display:flex;gap:.2rem;flex-shrink:0}
+.nav-link{font-family:var(--mono);font-size:10px;color:var(--ink3);padding:3px 7px;border-radius:3px;white-space:nowrap;transition:background .15s,color .15s;cursor:pointer;border:none;background:none}
+.nav-link:hover{background:var(--paper2);color:var(--ink)}
+.nav-link.active{background:var(--accent);color:#fff}
+
+.header{padding:3rem 0 2.5rem;border-bottom:1px solid var(--rule);margin-bottom:3rem}
+.kicker{font-family:var(--mono);font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem}
+h1{font-family:var(--serif);font-size:clamp(2rem,5vw,3rem);font-weight:400;line-height:1.15;color:var(--ink);margin-bottom:.5rem}
+h1 span{font-style:italic}
+.subtitle{font-family:var(--serif);font-size:1.15rem;font-style:italic;color:var(--ink2);margin-bottom:1.5rem}
+.meta{display:flex;gap:1.5rem;flex-wrap:wrap}
+.meta-item{font-family:var(--mono);font-size:11px;color:var(--ink3)}
+.meta-item b{color:var(--ink2);font-weight:400}
+
+.section{margin-bottom:3.5rem;scroll-margin-top:60px}
+.section-num{font-family:var(--mono);font-size:11px;color:var(--accent);letter-spacing:.1em;margin-bottom:.35rem}
+h2{font-family:var(--serif);font-size:1.65rem;font-weight:600;color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:.5rem;margin-bottom:1.5rem}
+h3{font-family:var(--serif);font-size:1.1rem;font-style:italic;color:var(--ink);margin:1.75rem 0 .75rem}
+p{color:var(--ink2);margin-bottom:1.1rem;font-size:16px}
+strong{color:var(--ink);font-weight:500}
+em{font-style:italic}
+ul,ol{margin-bottom:1rem;padding-left:1.5rem}
+li{color:var(--ink2);font-size:15.5px;margin-bottom:.4rem}
+
+.dt{width:100%;border-collapse:collapse;font-size:13.5px;margin:1.25rem 0}
+.dt th{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);padding:7px 10px;border-bottom:2px solid var(--rule);text-align:left}
+.dt td{padding:9px 10px;border-bottom:1px solid var(--rule);color:var(--ink2);vertical-align:top}
+.dt td:first-child{color:var(--ink);font-style:italic;font-size:13px}
+.dt td:nth-child(2){font-family:var(--mono);font-size:11px;color:var(--accent)}
+.dt tr:last-child td{border-bottom:none}
+.dt-wrap{overflow-x:auto;margin:1.25rem 0}
+
+.case{background:var(--paper2);border:1px solid var(--rule);border-radius:8px;padding:1.5rem;margin:1.75rem 0}
+.case-label{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin-bottom:1rem}
+.case-speaker{font-family:var(--mono);font-size:10px;letter-spacing:.08em;color:var(--ink3);margin-bottom:.35rem}
+.case-line{font-size:14.5px;font-style:italic;color:var(--ink);background:var(--paper3);padding:.7rem 1rem;border-radius:4px;margin-bottom:.75rem}
+.case-note{font-size:13px;color:var(--ink3);font-family:var(--mono)}
+
+.footer{border-top:1px solid var(--rule);padding:2rem 0 1rem;margin-top:4rem;font-family:var(--mono);font-size:11px;color:var(--ink3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:.5rem}
+
+.progress-bar{position:fixed;top:0;left:0;height:2px;background:var(--accent);width:0;transition:width .1s;z-index:200}
+</style>
+</head>
+<body>
+<div class="progress-bar" id="progress"></div>
+
+<nav class="nav">
+  <div class="nav-inner">
+    <span class="nav-title">SURVIVAL GUIDE</span>
+    <div class="nav-links">
+      <button class="nav-link" onclick="goTo('sintro')">Intro</button>
+      <button class="nav-link" onclick="goTo('s01')">1. Interviews</button>
+      <button class="nav-link" onclick="goTo('s02')">2. Workspaces</button>
+      <button class="nav-link" onclick="goTo('s03')">3. Conflict</button>
+      <button class="nav-link" onclick="goTo('s04')">4. Negotiation</button>
+      <button class="nav-link" onclick="goTo('s05')">5. Energy</button>
+      <button class="nav-link" onclick="goTo('sapp')">Appendix</button>
+    </div>
+  </div>
+</nav>
+
+<div class="page">
+
+<div class="header">
+  <div class="kicker">Systems Analysis · Applied Framework · Giblets Forge</div>
+  <h1>The High-Bandwidth<br><span>Survival Guide</span></h1>
+  <div class="subtitle">A Field Manual for Applied Protocol Stack Navigation</div>
+  <div class="meta">
+    <div class="meta-item">author — <b>James</b></div>
+    <div class="meta-item">status — <b>Draft Complete</b></div>
+  </div>
+</div>
+
+<div class="section" id="sintro" style="scroll-margin-top:60px">
+  <h2>Introduction: From Theory to Application</h2>
+  <ul>
+    <li><strong>The Premise:</strong> You know the stack exists. You understand bandwidth mismatch. Now, how do you actually operate it in high-stakes environments without burning out?</li>
+    <li><strong>The Shift:</strong> Moving from passive diagnosis (understanding what went wrong) to active protocol manipulation (steering the interaction).</li>
+    <li><strong>The Goal:</strong> Achieving professional and personal sovereignty without resorting to exhaustive masking.</li>
+  </ul>
+</div>
+
+<div class="section" id="s01">
+  <div class="section-num">CHAPTER 1</div>
+  <h2>The Interview Protocol (Port Scanning)</h2>
+  <p><em>How to navigate the highest density of ritualized deception without lying.</em></p>
+  <p>A job interview is the most concentrated, high-stakes protocol exchange in the modern workplace. It is an environment where both parties are running heavy Presentation (Layer 6) filters while pretending to operate at Application (Layer 7). For a high-throughput individual, this is a minefield. The goal here is not to deceive, but to correctly identify which layer the interviewer is currently probing, and return the correctly formatted packet.</p>
+
+  <h3>1.1 The "Tell Me About Yourself" Handshake</h3>
+  <p>This is the first trap. To a literalist, "Tell me about yourself" is an unbounded Layer 7 query. It feels like an invitation to discuss your actual cognitive drivers, your childhood, or your deep technical hyper-fixations. It is not. It is a <strong>Layer 4 (Transport) flow-control test</strong>.</p>
+  <p>The interviewer is checking if you understand standard corporate data formatting and bandwidth limits.</p>
+  <ul>
+    <li><strong>Protocol Violation (Buffer Overflow):</strong> Giving a ten-minute chronological autobiography.</li>
+    <li><strong>Protocol Compliant:</strong> A 90-second, structured packet. <em>Present state</em> (what you do), <em>Past verification</em> (how you got there), and <em>Future alignment</em> (why you are here). This proves you can compress data and manage channel bandwidth.</li>
+  </ul>
+
+  <h3>1.2 Behavioral vs. Technical Questions</h3>
+  <p>You must learn to actively switch modes based on the port being scanned.</p>
+  <ul>
+    <li><strong>Technical Questions:</strong> <em>"How would you design the architecture for this feature?"</em> This is a genuine <strong>Layer 7</strong> request. Open the throttle. Show your processing speed. Let your high-bandwidth engine run.</li>
+    <li><strong>Behavioral Questions:</strong> <em>"Tell me about a time you disagreed with a manager."</em> This is a <strong>Layer 3/4</strong> test. They are not actually interested in the semantics of the disagreement. They are scanning for error states. They want to know: <em>When a conflict happens, do you crash, or do you handle the exception gracefully?</em> Keep the technical details sparse and focus on the relational equilibrium (Layer 3) you restored.</li>
+  </ul>
+
+  <h3>1.3 Reverse Port Scanning</h3>
+  <p>An interview is also your opportunity to scan the organization's network. You need to know if they actually tolerate high-throughput individuals, or if they just claim to while enforcing a strict low-bandwidth monoculture.</p>
+  <p><strong>The Test:</strong> During the "Do you have any questions for us?" segment, send a dense, structural Layer 7 packet. For example: <em>"I noticed your product relies heavily on X, but the market is moving toward Y. How is the engineering team managing the friction of that transition?"</em></p>
+  <p>Watch the interviewer's face carefully for error states. Do they give a frozen smile and a generic PR answer (Severity 2 error state)? If so, this is a low-bandwidth environment; you will have to mask heavily here. Do they lean in, light up, and give you a real, messy answer? If yes, you have found a compatible node.</p>
+</div>
+
+<div class="section" id="s02">
+  <div class="section-num">CHAPTER 2</div>
+  <h2>Collaborative Workspaces (Daily Ops)</h2>
+  <p><em>Managing daily throughput without causing buffer overflows in your team.</em></p>
+  <p>The modern collaborative workspace is a hostile environment for high-throughput individuals. It demands constant connection but provides very little actual bandwidth. If you treat every interaction as an opportunity for semantic exchange, you will rapidly exhaust both yourself and your team. This chapter covers how to manage your daily traffic.</p>
+
+  <h3>2.1 The Standup Trap</h3>
+  <p>To a literalist, the daily standup ("What did you do yesterday? What are you doing today? Any blockers?") sounds like a request for a Layer 7 payload. It is not.</p>
+  <p>For most teams, the standup is a <strong>Layer 4 (Transport/Session) ritual</strong>. Its primary function is flow control and team cohesion—proving that everyone is still active, still working, and still part of the group.</p>
+  <ul>
+    <li><strong>Protocol Violation (Bandwidth Mismatch):</strong> Giving a chronological, five-minute breakdown of the bug you fixed, the architectural flaw you discovered, and your proposed refactor. <em>(Result: Teammates glaze over; the project manager gets visibly anxious about time).</em></li>
+    <li><strong>Protocol Compliant (Minimum Viable Packet):</strong> "Yesterday I sorted the auth bug. Today I'm moving on to the dashboard API. No blockers."</li>
+  </ul>
+  <p>If your work actually requires Layer 7 coordination, use the standup to <em>schedule a targeted payload transfer</em> later: "I hit a complex edge case on the auth bug. I'll drop a write-up in Slack for anyone touching the backend."</p>
+
+  <h3>2.2 Asynchronous vs. Synchronous Channels</h3>
+  <p>The key to surviving daily ops is understanding <strong>buffer sizes</strong>.</p>
+  <ul>
+    <li><strong>Synchronous channels</strong> (meetings, Zoom calls, desk drop-bys) have a tiny buffer size. Humans can only hold a few unwritten concepts in working memory at once. If you send a high-density Layer 7 packet verbally, the receiver drops packets and enters an error state.</li>
+    <li><strong>Asynchronous channels</strong> (Slack, Jira, Google Docs, Notion) have an infinite buffer size. The receiver can parse the data at their own clock speed, re-read it, and process it when they have cognitive capacity.</li>
+  </ul>
+  <p><strong>The Strategy:</strong> Shift all your heavy traffic to asynchronous channels. Use synchronous meetings strictly for Layer 3 (cohesion) and Layer 4 (coordination). Walk into the meeting to say, "I've outlined the three failure modes in the design doc, I'd love to use this time just to see if we're aligned on the priority."</p>
+
+  <h3>2.3 Managing "Literalist Exhaustion"</h3>
+  <p>Being the only person in the room who means exactly what they say is exhausting. You will constantly encounter phrases like:</p>
+  <ul>
+    <li><em>"Let's take this offline."</em> (Translation: Stop transmitting in public mode).</li>
+    <li><em>"I just have a quick question."</em> (Translation: I need you to solve a complex problem but I want to feel like it's easy).</li>
+    <li><em>"This shouldn't take too long."</em> (Translation: I have not thought about the edge cases).</li>
+  </ul>
+  <p><strong>The Survival Tactic:</strong> Stop running a full semantic parser on Layer 2 and Layer 3 traffic. When people use corporate platitudes, they are not lying to you—they are running a different protocol. Treat it as an environmental constraint. Acknowledge the handshake, return the ritual token, and save your high-bandwidth processing for the actual work.</p>
+</div>
+
+<div class="section" id="s03">
+  <div class="section-num">CHAPTER 3</div>
+  <h2>Conflict Resolution (Handling Packet Drops)</h2>
+  <p><em>De-escalating when protocols collide.</em></p>
+  <p>Most workplace and interpersonal conflicts are misdiagnosed. To a high-bandwidth thinker, a disagreement looks like a discrepancy in data. If we just align the data, the conflict will resolve. This is a fatal miscalculation. Conflict is almost never about the data; it is a failure of relational equilibrium.</p>
+
+  <h3>3.1 The Semantic Illusion</h3>
+  <p>The <strong>Semantic Illusion</strong> is the belief that arguing the facts (Layer 7) will resolve a social conflict.</p>
+  <p>When a low-bandwidth user is upset, their system has dropped into Layer 3 (Relational) or Layer 1 (Emotional). Their firewall is currently rejecting all incoming logic packets. If you respond to their frustration by sending an even denser, more meticulously cited Layer 7 argument, you are effectively executing a Denial of Service (DoS) attack on their cognitive buffer.</p>
+  <ul>
+    <li><strong>The Trap:</strong> <em>"If I can just explain exactly why I did it this way, they will understand and stop being upset."</em></li>
+    <li><strong>The Reality:</strong> They cannot process the <em>why</em> because the channel is closed.</li>
+    <li><strong>The Fix:</strong> Re-establish the handshake first. <em>"I can see this caused some friction, and that wasn't my intent."</em> Do not defend the payload until the connection is secure.</li>
+  </ul>
+
+  <h3>3.2 De-escalating Severity 3 Error States</h3>
+  <p>Imagine you accidentally provided a high-density critique to a colleague who was only seeking a Layer 3 affirmation. They are now exhibiting Severity 3 error states: clipped tone, micro-defensiveness, retreating posture.</p>
+  <p><strong>The Active Recovery Sequence:</strong></p>
+  <ol>
+    <li><strong>Cease Transmission (Cut the stream):</strong> Do not finish your point. Stop talking immediately.</li>
+    <li><strong>Acknowledge the Mismatch:</strong> Take ownership of the bandwidth error without apologizing for your factual accuracy. <em>"Ah, I think I dragged us a bit too deep into the weeds there."</em></li>
+    <li><strong>Restore Layer 3 Equilibrium:</strong> Validate their original intent or overarching goal. <em>"The core direction you outlined actually makes perfect sense."</em></li>
+    <li><strong>Hand Back the Channel:</strong> <em>"What were your thoughts on the next immediate step?"</em></li>
+  </ol>
+
+  <h3>3.3 The "You're Overthinking It" Defense</h3>
+  <p>This is the most common defensive phrase you will encounter. It happens when a low-bandwidth user encounters an edge case they failed to anticipate, feels intellectually exposed, and deflects by attacking <em>your processing depth</em> rather than the problem itself.</p>
+  <p><strong>The Survival Tactic:</strong> Do not defend your cognitive process. Do not explain <em>why</em> it is important to think about the edge case. Defending your logic is just sending more Layer 7 data to a closed port.</p>
+  <p>Instead, use a <strong>Layer 3 Wrap and Disengage</strong>:<br>
+  <em>"You're probably right that it's an edge case. I'll just keep a quiet eye on that variable for now, but let's proceed with your plan."</em><br>
+  You have preserved their relational status, maintained your own factual boundary, and stopped the conflict loop gracefully.</p>
+</div>
+
+<div class="section" id="s04">
+  <div class="section-num">CHAPTER 4</div>
+  <h2>Negotiation & Persuasion (Traffic Shaping)</h2>
+  <p><em>How to get high-throughput ideas approved by low-bandwidth stakeholders.</em></p>
+  <p>If you have ever presented a flawless, data-backed argument only to have it rejected for vague reasons ("I'm just not sure it feels right," "Let's put a pin in this"), you have experienced a firewall packet drop. The stakeholder didn't reject your data; their system rejected the <em>format</em> of your data. Persuasion is the art of traffic shaping.</p>
+
+  <h3>4.1 Layer 3 Wrappers</h3>
+  <p>In network security, a firewall inspects the headers of incoming packets. If the header lacks the correct security token, the payload is discarded without being read. Human stakeholders operate the same way.</p>
+  <p>If you transmit raw Layer 7 logic, a low-bandwidth stakeholder's firewall will flag it as a threat to their current equilibrium. You must wrap your logic in a <strong>Layer 3 (Relational) Header</strong>.</p>
+  <ul>
+    <li><strong>Raw Transmission (Blocked):</strong> <em>"The current vendor is overcharging us by 40% for redundant services. We need to migrate immediately."</em></li>
+    <li><strong>Layer 3 Wrapper (Accepted):</strong> <em>"I know we've had a long and positive relationship with this vendor [Layer 3 Header], but looking at the usage, I think we might be overpaying. I mapped out a migration plan if you're open to looking at the numbers [Layer 7 Payload]."</em></li>
+  </ul>
+
+  <h3>4.2 Pacing the Transmission (Waiting for ACK)</h3>
+  <p>High-throughput individuals often send data asynchronously: we can deliver ten complex points in a row, then wait for a comprehensive response. Low-bandwidth individuals process synchronously. If you send ten packets before they can process the first one, you cause a buffer overflow, and the entire transmission is lost.</p>
+  <p>You must break your argument into smaller packets and wait for an <strong>ACK (Acknowledgment)</strong> signal before sending the next one.</p>
+  <ol>
+    <li><strong>Send packet:</strong> <em>"The primary issue with the legacy codebase is the technical debt..."</em></li>
+    <li><strong>Wait for ACK:</strong> <em>(Watch for a nod, a "hmm," or a verbal "yeah.")</em></li>
+    <li><strong>Resume:</strong> Only <em>after</em> the ACK, send the next packet. If they don't ACK, stop transmitting and verify the connection.</li>
+  </ol>
+
+  <h3>4.3 Reading the Room's Bandwidth</h3>
+  <p>Before you negotiate, you must ping the room to establish its maximum throughput limit. Are the stakeholders fatigued? Is it 4:00 PM on a Friday? Is the decision-maker visibly stressed about a different project?</p>
+  <p>If the room's bandwidth is currently constrained, <strong>do not attempt a Layer 7 payload transfer.</strong> Artificially cap your transmission to match their current state. Negotiate for a <em>subsequent</em> meeting (a scheduling handshake) rather than trying to force the full payload through a degraded connection.</p>
+</div>
+
+<div class="section" id="s05">
+  <div class="section-num">CHAPTER 5</div>
+  <h2>Energy Management (Battery & Ping)</h2>
+  <p><em>Sustainability for the high-bandwidth brain.</em></p>
+  <p>Operating a high-throughput brain in a low-bandwidth environment requires immense power. If you do not actively manage your battery, your Presentation (Layer 6) filters will fail, leading to dropped packets, protocol violations, and eventual system burnout.</p>
+
+  <h3>5.1 Mode-Switching vs. Masking</h3>
+  <p>To survive, many high-bandwidth individuals resort to <strong>masking</strong>. Masking is the attempt to emulate a low-bandwidth operating system on high-bandwidth hardware. It requires running a constant, heavy background process to suppress your natural processing speed. It drains the battery because it is an <em>identity suppression</em> mechanism.</p>
+  <p><strong>Mode-Switching</strong>, on the other hand, is a <em>tool application</em>. When you mode-switch, you do not change your operating system; you simply use an API to format your outbound packets so the receiver can read them.</p>
+  <ul>
+    <li><strong>Masking:</strong> "I have to pretend I don't care about the underlying architecture so they think I'm normal." (Exhausting).</li>
+    <li><strong>Mode-Switching:</strong> "I am currently in Public Mode. I will send a Layer 4 packet to maintain the connection, and save the architecture debate for a Safe Channel." (Efficient).</li>
+  </ul>
+
+  <h3>5.2 Strategic Disconnection (Session Termination)</h3>
+  <p>When your battery drops below 15%, you lose the processing power required to wrap your logic in Layer 3 (Relational) headers. This is when conflicts happen.</p>
+  <p>Do not wait until you crash. Learn to send a <strong>FIN (Finish) packet</strong> to gracefully terminate the session.</p>
+  <ul>
+    <li><strong>The Graceful Exit:</strong> <em>"This is great data, but my buffer is full for the moment. Let me process this offline and get back to you."</em><br>This validates their input (Layer 3) while successfully closing the port so you can recharge.</li>
+  </ul>
+
+  <h3>5.3 Finding the High-Bandwidth Nodes</h3>
+  <p>You cannot run in Public Mode indefinitely. To maintain system health, you must find and connect with other high-throughput nodes where you can transmit raw Layer 7 data without crashing their systems.</p>
+  <p><strong>The Ping Strategy:</strong> Drop occasional, dense Layer 7 observations into casual conversation and watch the response. If they give a frozen smile (Severity 2 error), they are a standard node. If their eyes light up, they lean in, and they match your throughput with their own dense packet, you have found a peer. Secure the channel and cultivate the connection.</p>
+</div>
+
+<div class="section" id="sapp">
+  <div class="section-num">APPENDIX</div>
+  <h2>Appendix & Quick Tools</h2>
+
+  <h3>A. Pre-Meeting Checklist (30-Second Alignment)</h3>
+  <p>Run this cognitive diagnostic before entering a synchronous environment (Zoom, meeting room):</p>
+  <ol>
+    <li><strong>Identify the Primary Layer:</strong> Is this meeting for cohesion (L3), coordination (L4), or genuine problem-solving (L7)?</li>
+    <li><strong>Set Initial Mode:</strong> Default to <strong>Public Mode</strong>. Keep your opening packets compressed.</li>
+    <li><strong>Scan for Safe Channels:</strong> Who in this room has previously passed a high-bandwidth handshake?</li>
+    <li><strong>Buffer Check:</strong> What is my current battery level? If < 20%, prepare a graceful exit (FIN packet) early.</li>
+  </ol>
+
+  <h3>B. The Corporate Decoder Ring</h3>
+  <p>A translation table for standard phrases that often trap literalist thinkers.</p>
+  <div class="dt-wrap">
+    <table class="dt">
+      <tr><th>Phrase</th><th>Layer</th><th>Literal Meaning (Trap)</th><th>Actual Meaning (Protocol)</th></tr>
+      <tr><td>"Let's take this offline."</td><td>L4</td><td>Let's schedule a 1:1 call about this.</td><td>"Stop transmitting. You are overloading the channel."</td></tr>
+      <tr><td>"I just have a quick question."</td><td>L3</td><td>This will require minimal cognitive load.</td><td>"I need you to solve this, but I don't want to feel like a burden."</td></tr>
+      <tr><td>"We should catch up properly!"</td><td>L3</td><td>Please provide your availability.</td><td>"I regard you positively and want to acknowledge our relationship."</td></tr>
+      <tr><td>"Let's not get into the weeds."</td><td>L4</td><td>We should stay strategic.</td><td>"Your Layer 7 packet is causing a buffer overflow for the group."</td></tr>
+      <tr><td>"I'll play devil's advocate..."</td><td>L6</td><td>I am testing the logical boundaries.</td><td>"I disagree, but I am wrapping it in a socially safe hypothetical."</td></tr>
+    </table>
+  </div>
+
+  <h3>C. Script Templates</h3>
+  <p>Cut-and-paste phrases for navigating protocol mismatches in real time.</p>
+
+  <div class="case">
+    <div class="case-label">The Recovery Sequence</div>
+    <div class="case-speaker">De-escalating a Layer 7 leak</div>
+    <div class="case-line">"Actually, I think I dragged us a bit too deep into the weeds there. Your original point makes sense. What were you thinking for the next step?"</div>
+  </div>
+
+  <div class="case">
+    <div class="case-label">The Safe Channel Ping</div>
+    <div class="case-speaker">Testing for high-bandwidth peers</div>
+    <div class="case-line">"I noticed [System X] is going to collide with [System Y] if we scale, but I know that's a bit of an edge case right now. Have you run into that at all?"</div>
+  </div>
+
+  <div class="case">
+    <div class="case-label">The FIN Packet</div>
+    <div class="case-speaker">Graceful session termination</div>
+    <div class="case-line">"This is great context, I appreciate you walking me through it. My buffer is pretty full right now, so I'm going to process this offline and loop back."</div>
+  </div>
+</div>
+
+<div class="footer">
+  <span>End of Guide</span>
+  <span>Giblets Forge</span>
+</div>
+
+</div><!-- /page -->
+
+<script>
+function goTo(id){
+  document.getElementById(id).scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+const sectionIds=['sintro','s01','s02','s03','s04','s05','sapp'];
+window.addEventListener('scroll',function(){
+  const pct=(window.scrollY/(document.body.scrollHeight-window.innerHeight))*100;
+  document.getElementById('progress').style.width=Math.min(pct,100)+'%';
+  const links=document.querySelectorAll('.nav-link');
+  let active=0;
+  sectionIds.forEach(function(id,i){
+    const el=document.getElementById(id);
+    if(el&&el.getBoundingClientRect().top<120)active=i;
+  });
+  links.forEach(function(l,i){l.classList.toggle('active',i===active)});
+});
+</script>
+</body>
+</html>

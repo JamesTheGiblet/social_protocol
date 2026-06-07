@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Social Protocol Stack</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            line-height: 1.6;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+            color: #333;
+        }
+        .header-content {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+        .nav-btn {
+            background: #2c3e50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .nav-btn:hover { background: #1a252f; }
+        .doc-btn {
+            background: #f4f6f7;
+            color: #2c3e50;
+            border: 2px solid #2c3e50;
+            padding: 13px 28px; /* Adjusted to account for the border */
+        }
+        .doc-btn:hover { background: #e2e6ea; }
+        .btn-group {
+            display: flex; gap: 15px; justify-content: center; margin-top: 10px; flex-wrap: wrap;
+        }
+        
+        /* Modal Styles */
+        #toolModal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white;
+            margin: 10% auto;
+            padding: 30px;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .step { display: none; }
+        .step.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .options { display: flex; gap: 10px; margin-top: 25px; }
+        .btn-option {
+            flex: 1; padding: 12px; cursor: pointer;
+            border: 2px solid #e0e0e0; background: #fff;
+            border-radius: 6px; font-weight: bold; transition: 0.2s;
+        }
+        .btn-option:hover { border-color: #2c3e50; background: #f8f9fa; }
+        .close-btn { float: right; cursor: pointer; font-size: 24px; color: #888; }
+        .close-btn:hover { color: #333; }
+    </style>
+</head>
+<body>
+    <div class="header-content">
+        <h1>Social Protocol Stack</h1>
+        <p><em>A deterministic framework for high-throughput individuals navigating low-bandwidth social environments.</em></p>
+        <div class="btn-group">
+            <button class="nav-btn" onclick="openTool()">🧭 Open Protocol Navigator</button>
+            <a href="protocol_stack_paper.html" class="nav-btn doc-btn">📄 Read Documentation</a>
+            <a href="high_bandwidth_survival_guide.html" class="nav-btn doc-btn">🎒 Survival Guide</a>
+        </div>
+    </div>
+
+    <div id="toolModal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeTool()">&times;</span>
+            <h2 style="margin-top: 0;">Signal Diagnostic Tool</h2>
+            
+            <div id="step1" class="step active">
+                <p><strong>Input Received.</strong></p>
+                <p>Would the standard minimum viable packet <em>"Good, thanks, you?"</em> satisfy this interaction?</p>
+                <div class="options">
+                    <button class="btn-option" onclick="goToStep('result-l2')">Yes</button>
+                    <button class="btn-option" onclick="goToStep('step2')">No</button>
+                </div>
+            </div>
+
+            <div id="step2" class="step">
+                <p><strong>Bandwidth Check.</strong></p>
+                <p>Does the person lean in, maintain deep eye contact, or ask complex follow-up questions when you provide detail?</p>
+                <div class="options">
+                    <button class="btn-option" onclick="goToStep('result-private')">Yes</button>
+                    <button class="btn-option" onclick="goToStep('result-l4')">No / Uncertain</button>
+                </div>
+            </div>
+
+            <div id="result-l2" class="step">
+                <p>✅ <strong>Layer 2 Handshake Detected</strong></p>
+                <p>This is a relational equilibrium check, not a semantic query.</p>
+                <p><strong>Action:</strong> Respond with minimum viable packet (e.g., <em>"Good thanks, you?"</em>). Do not execute Layer 7 payload.</p>
+                <div class="options"><button class="btn-option" onclick="resetTool()">Reset</button></div>
+            </div>
+
+            <div id="result-private" class="step">
+                <p>🔓 <strong>Safe Channel Confirmed (Layer 6-7)</strong></p>
+                <p>High-bandwidth connection detected.</p>
+                <p><strong>Action:</strong> Switch to Private Mode. You may respond authentically with detailed semantic processing.</p>
+                <div class="options"><button class="btn-option" onclick="resetTool()">Reset</button></div>
+            </div>
+
+            <div id="result-l4" class="step">
+                <p>⚠️ <strong>Initiate Layer 4 (Transport / Small Talk)</strong></p>
+                <p>Channel bandwidth is currently uncertain.</p>
+                <p><strong>Action:</strong> Start with standard flow control. Maintain public mode and escalate bandwidth only if confirmed by reciprocal interest.</p>
+                <div class="options"><button class="btn-option" onclick="resetTool()">Reset</button></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openTool() {
+            document.getElementById('toolModal').style.display = 'block';
+            const savedStep = localStorage.getItem('protocolNavigatorStep');
+            if (savedStep && document.getElementById(savedStep)) {
+                goToStep(savedStep);
+            } else {
+                resetTool();
+            }
+        }
+        function closeTool() { document.getElementById('toolModal').style.display = 'none'; }
+        function goToStep(stepId) {
+            document.querySelectorAll('.step').forEach(el => el.classList.remove('active'));
+            document.getElementById(stepId).classList.add('active');
+            localStorage.setItem('protocolNavigatorStep', stepId);
+        }
+        function resetTool() { goToStep('step1'); }
+        
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('toolModal')) closeTool();
+        }
+    </script>
+</body>
+</html>
